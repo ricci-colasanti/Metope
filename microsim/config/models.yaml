@@ -1,0 +1,109 @@
+# Data specifications - defines what the population data should look like
+data_specs:
+  required_columns:
+    person_id:
+      dtype: ["int64", "int32", "float64"]
+      description: "Unique identifier for each individual"
+      nullable: false
+      unique: true
+      range: [1, null]
+      
+    age:
+      dtype: ["int64", "int32", "float64"]
+      description: "Age in years"
+      nullable: false
+      range: [0, 120]
+      
+    sex:
+      dtype: ["object", "string", "category"]
+      description: "Sex of individual"
+      nullable: false
+      allowed_values: ["M", "F", "m", "f", "Male", "Female"]
+      
+    area:
+      dtype: ["int64", "int32", "object", "string", "category"]
+      description: "Geographic area identifier"
+      nullable: false
+      
+    alive:
+      dtype: ["bool", "object", "int64", "int32"]
+      description: "Whether individual is alive"
+      nullable: false
+      allowed_values: [true, false, 1, 0, "True", "False", "true", "false"]
+  
+  optional_columns:
+    birth_year:
+      dtype: ["int64", "int32", "float64"]
+      description: "Year of birth"
+      nullable: true
+      range: [1900, 2025]
+      
+    education_level:
+      dtype: ["object", "string", "category", "int64"]
+      description: "Highest education level attained"
+      nullable: true
+      allowed_values: ["none", "primary", "secondary", "tertiary", "postgraduate", 0, 1, 2, 3, 4]
+      
+    smoking_status:
+      dtype: ["object", "string", "category", "bool"]
+      description: "Smoking status"
+      nullable: true
+      allowed_values: ["never", "former", "current", "non-smoker", "smoker", true, false]
+      
+    bmi:
+      dtype: ["float64", "int64"]
+      description: "Body Mass Index"
+      nullable: true
+      range: [10, 60]
+      
+    income:
+      dtype: ["float64", "int64"]
+      description: "Annual income"
+      nullable: true
+      range: [0, 1000000]
+
+# Model definitions
+models:
+  - name: "age"
+    module_path: "models.age.AgeModel"
+    enabled: true
+    priority: 1
+    requires_columns: 
+      - age
+    optional_columns: 
+      - birth_year
+    generates_columns: 
+      - age
+    config:
+      increment: 1
+      
+  - name: "mortality"
+    module_path: "models.mortality.MortalityModel"
+    enabled: true
+    priority: 2
+    requires_columns: 
+      - age
+      - sex
+    optional_columns: 
+      - smoking_status
+      - bmi
+      - education_level
+    generates_columns: 
+      - alive
+    config:
+      mortality_table: "us_ssa_2020"
+      
+  - name: "education"
+    module_path: "models.education.EducationModel"
+    enabled: false
+    priority: 3
+    requires_columns:
+      - age
+      - education_level
+    optional_columns:
+      - parent_education
+    generates_columns:
+      - education_level
+      - graduation_year
+    config:
+      enrollment_rates: "nces_2025"
